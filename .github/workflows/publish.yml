@@ -4,6 +4,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-24.04
@@ -13,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: '3.2'
 
@@ -24,7 +27,7 @@ jobs:
         run: gem build templatefox.gemspec
 
       - name: Configure RubyGems credentials (OIDC)
-        uses: rubygems/configure-rubygems-credentials@main
+        uses: rubygems/configure-rubygems-credentials@44354d1a44d128dcb972f40e303d154df1d01577 # main (2026-12-27), no release tag
         # No token needed - uses OIDC trusted publishing
         # Configure at: https://rubygems.org (gem settings -> Trusted Publisher)
 
