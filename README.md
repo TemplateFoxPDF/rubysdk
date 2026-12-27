@@ -27,12 +27,14 @@ gem install templatefox
 
 ## Quick Start
 
+Get your API key from the [dashboard](https://app.templatefox.com/dashboard/api).
+
 ```ruby
 require 'templatefox'
 
 # Initialize the client
 TemplateFox.configure do |config|
-  config.api_key['ApiKeyAuth'] = 'your-api-key'
+  config.api_key['x-api-key'] = 'your-api-key'
 end
 
 api = TemplateFox::PDFApi.new
@@ -59,7 +61,7 @@ end
 ## Features
 
 - **Template-based PDF generation** - Create templates with dynamic variables, generate PDFs with your data
-- **Multiple export options** - Get a signed URL (default) or raw binary PDF
+- **Signed download URLs** - Each PDF comes back as a signed URL with a configurable expiration
 - **S3 integration** - Upload generated PDFs directly to your own S3-compatible storage
 - **Ruby 2.7+** - Compatible with Ruby 2.7 and above
 
@@ -71,13 +73,15 @@ end
 request = TemplateFox::CreatePdfRequest.new(
   template_id: 'TEMPLATE_ID',
   data: { name: 'John Doe' },
-  export_type: 'url',        # 'url' or 'binary'
   expiration: 86400,         # URL expiration in seconds
   filename: 'invoice-001'    # Custom filename
 )
 
 response = api.create_pdf(request)
 ```
+
+The response carries a signed URL: download the file from it. The SDK cannot parse the `binary` export type;
+if you need the PDF bytes in the response itself, call the REST API directly with `export_type: "binary"`.
 
 ### Templates
 
@@ -123,7 +127,7 @@ integrations_api = TemplateFox::IntegrationsApi.new
 s3_config = TemplateFox::S3ConfigRequest.new(
   endpoint_url: 'https://s3.amazonaws.com',
   access_key_id: 'AKIAIOSFODNN7EXAMPLE',
-  secret_access_key: 'your-secret-key',
+  secret_access_key: 'your-secret-access-key',
   bucket_name: 'my-pdf-bucket',
   default_prefix: 'generated/pdfs/'
 )
@@ -140,7 +144,7 @@ puts "Connection: #{test.success ? 'OK' : 'Failed'}"
 ```ruby
 TemplateFox.configure do |config|
   config.host = 'https://api.templatefox.com'  # Default API URL
-  config.api_key['ApiKeyAuth'] = ENV['TEMPLATEFOX_API_KEY']
+  config.api_key['x-api-key'] = ENV['TEMPLATEFOX_API_KEY']
 
   # Optional: Enable debugging
   config.debugging = true
@@ -154,12 +158,12 @@ begin
   response = api.create_pdf(request)
 rescue TemplateFox::ApiError => e
   case e.code
+  when 401
+    puts 'Invalid API key'
   when 402
     puts 'Insufficient credits'
   when 403
-    puts 'Access denied - check your API key'
-  when 404
-    puts 'Template not found'
+    puts 'Template not found or not accessible with this API key'
   else
     puts "Error: #{e.message}"
   end
@@ -171,7 +175,7 @@ end
 ```ruby
 # config/initializers/templatefox.rb
 TemplateFox.configure do |config|
-  config.api_key['ApiKeyAuth'] = Rails.application.credentials.templatefox_api_key
+  config.api_key['x-api-key'] = Rails.application.credentials.templatefox_api_key
 end
 
 # app/services/pdf_generator.rb
@@ -194,7 +198,7 @@ end
 
 - [API Documentation](https://templatefox.com/docs)
 - [Swagger UI](https://api.templatefox.com/docs)
-- [Dashboard](https://templatefox.com/dashboard)
+- [Get your API key](https://app.templatefox.com/dashboard/api)
 
 ## Support
 
